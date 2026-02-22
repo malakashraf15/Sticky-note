@@ -1,0 +1,119 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+@model sticky_note.Models.StickyNoteViewModel
+
+<main class="main-container">
+    <div class="notes-grid" id="notesContainer">
+        @if (Model.Notes != null && Model.Notes.Any())
+        {
+            @foreach (var note in Model.Notes)
+            {
+                <div class="sticky-note" style="background-color: @note.Color; @(note.Shape == "square" ? "aspect-ratio: 1;" : "")">
+                    <div class="note-header">
+                        <div class="note-title" style="font-family:'@note.FontType'">@note.Title</div>
+                        <div class="note-actions">
+                            <button class="note-btn edit-btn" data-id="@note.Id">Edit</button>
+                            <form action="@Url.Action("Delete", "Home")" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="@note.Id" />
+                                <button type="submit" class="note-btn delete-btn">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="note-description" style="font-family:'@note.FontType'">@note.Description</div>
+                </div>
+            }
+        }
+        else
+        {
+            <p>No notes available.</p>
+        }
+    </div>
+</main>
+<div id="noteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalHeader">Create New Note</h2>
+            <button class="close-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+            </button>
+        </div>
+        <form id="noteForm" asp-action="Save" asp-controller="Home" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IsEdit" />
+            <input type="hidden" asp-for="NewNote.Id" />
+
+            <div class="form-group">
+                <label for="noteTitle">Title</label>
+                <input type="text" id="noteTitle" asp-for="NewNote.Title" required>
+            </div>
+            <div class="form-group">
+                <label for="noteDescription">Description</label>
+                <textarea id="noteDescription" asp-for="NewNote.Description" required></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="noteColor">Color</label>
+                    <div class="color-picker">
+                        <input type="radio" name="NewNote.Color" value="#FFD700" id="color1" asp-for="NewNote.Color" checked>
+                        <label for="color1" class="color-option" style="background-color: #FFD700"></label>
+                        <input type="radio" name="NewNote.Color" value="#FF9999" id="color2" asp-for="NewNote.Color">
+                        <label for="color2" class="color-option" style="background-color: #FF9999"></label>
+                        <input type="radio" name="NewNote.Color" value="#90EE90" id="color3" asp-for="NewNote.Color">
+                        <label for="color3" class="color-option" style="background-color: #90EE90"></label>
+                        <input type="radio" name="NewNote.Color" value="#87CEEB" id="color4" asp-for="NewNote.Color">
+                        <label for="color4" class="color-option" style="background-color: #87CEEB"></label>
+                        <input type="radio" name="NewNote.Color" value="#DDA0DD" id="color5" asp-for="NewNote.Color">
+                        <label for="color5" class="color-option" style="background-color: #DDA0DD"></label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="noteShape">Shape</label>
+                    <div class="shape-picker">
+                        <input type="radio" name="NewNote.Shape" value="rectangle" id="shape1" asp-for="NewNote.Shape" checked>
+                        <label for="shape1" class="shape-option">
+                            <div class="shape rectangle"></div>
+                            Rectangle
+                        </label>
+                        <input type="radio" name="NewNote.Shape" value="square" id="shape2" asp-for="NewNote.Shape">
+                        <label for="shape2" class="shape-option">
+                            <div class="shape square"></div>
+                            Square
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="noteFontType">Font Style</label>
+                <div class="font-picker">
+                    <input type="radio" name="NewNote.FontType" value="Inter" id="font1" asp-for="NewNote.FontType" checked>
+                    <label for="font1" class="font-option" style="font-family: 'Inter', sans-serif;">
+                        <span class="font-preview">Aa</span> Inter
+                    </label>
+
+                    <input type="radio" name="NewNote.FontType" value="Poppins" id="font2" asp-for="NewNote.FontType">
+                    <label for="font2" class="font-option" style="font-family: 'Poppins', sans-serif;">
+                        <span class="font-preview">Aa</span> Poppins
+                    </label>
+
+                    <input type="radio" name="NewNote.FontType" value="Indie Flower" id="font3" asp-for="NewNote.FontType">
+                    <label for="font3" class="font-option" style="font-family: 'Indie Flower', cursive;">
+                        <span class="font-preview">Aa</span> Indie Flower
+                    </label>
+
+                    <input type="radio" name="NewNote.FontType" value="Meow Script" id="font4" asp-for="NewNote.FontType">
+                    <label for="font4" class="font-option" style="font-family: 'Meow Script', cursive;">
+                        <span class="font-preview">Aa</span> Meow Script
+                    </label>
+
+                    <input type="radio" name="NewNote.FontType" value="Sour Gummy" id="font6" asp-for="NewNote.FontType">
+                    <label for="font6" class="font-option" style="font-family: 'Sour Gummy', cursive;">
+                        <span class="font-preview">Aa</span> Sour Gummy
+                    </label>
+                </div>
+            </div>
+            <button id="submitBtn" type="submit" class="btn3">"Create Note"</button>
+        </form>
+    </div>
+</div>
+<script src="~/js/site.js"></script>
